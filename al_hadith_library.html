@@ -198,4 +198,29 @@ const rd=render;render=id=>{rd(id);if(id=='hist')rows($('hi'),hs_,'এখনো 
 list();find();
 })();
 </script>
+<style id="obcss">#ob .li{margin:0 10px 8px;width:calc(100% - 20px);border:1.5px solid #2f8f4a;border-radius:14px;background:linear-gradient(90deg,#0d4a27,#063019);color:#fff;font-size:20px}
+#obt{padding:14px 18px;white-space:pre-line;line-height:1.8;font-size:19px}#obt .ar{font-size:30px;text-align:right}#obt div{border-bottom:1px solid #8884;padding:10px 0}</style>
+<script>
+(()=>{
+$('set').insertAdjacentHTML('afterend','<section class="s" id="ob"><header><button onclick="go(\'home\')">←</button><b id="obh"></b></header><div class="main" id="obl"></div></section><section class="s" id="obr"><header><button onclick="go(\'ob\')">←</button><b id="obn"></b></header><div class="main" id="obt"></div></section>');
+const W=(t,q)=>['📄',t,'বাংলা উইকিপিডিয়া',()=>wiki(q||t)];
+const H=(t,n)=>['📖',t,'সহিহ বুখারি',()=>{book('বুখারী');chap(n)}];
+const C={'সীরাত':['সীরাতুন নবী ﷺ',[H('নবী ﷺ-এর মর্যাদা ও বৈশিষ্ট্য',61),H('মাগাযী (যুদ্ধাভিযান)',64),W('মুহাম্মাদ ﷺ','মুহাম্মাদ'),W('হিজরত'),W('মক্কা বিজয়'),W('বিদায় হজ্জের ভাষণ')]],
+'সাহাবী':['সাহাবীদের জীবনী',[H('সাহাবীদের ফযীলত',62),H('আনসারদের ফযীলত',63),W('আবু বকর'),W('উমর','উমর ইবনুল খাত্তাব'),W('উসমান','উসমান ইবন আফফান'),W('আলী','আলী ইবনে আবী তালিব'),W('খাদিজা','খাদিজা বিনতে খুওয়াইলিদ'),W('আয়িশা','আয়িশা'),W('বিলাল','বিলাল ইবনে রাবাহ')]],
+'তাবেয়ী':['তাবেয়ীদের জীবনী',[W('তাবেয়ী'),W('হাসান আল-বসরি'),W('সাঈদ ইবনুল মুসাইয়িব'),W('উমর ইবনে আবদুল আজিজ'),W('মুহাম্মদ ইবনে সিরিন'),W('আবু হানিফা')]],
+'ইতিহাস':['ইসলামের ইতিহাস',[H('নবীগণ',60),W('ইসলামের ইতিহাস'),W('খিলাফতে রাশেদা','রাশিদুন খিলাফত'),W('উমাইয়া খিলাফত'),W('আব্বাসীয় খিলাফত'),W('উসমানীয় সাম্রাজ্য')]],
+'দোয়া':['দোয়া ও যিকির',[H('দোয়া অধ্যায়',80),...[['দুনিয়া ও আখিরাতের কল্যাণ','2:201'],['হিদায়াতে অটল থাকা','3:8'],['ক্ষমা প্রার্থনা','7:23'],['সালাত কায়েমের দোয়া','14:40'],['মা-বাবার জন্য দোয়া','17:24'],['জ্ঞান বৃদ্ধির দোয়া','20:114'],['বিপদে দোয়া','21:87'],['পরিবারের জন্য দোয়া','25:74']].map(d=>['🤲',d[0],'কুরআন '+d[1].replace(/\d/g,x=>'০১২৩৪৫৬৭৮৯'[x]),()=>dua(d[0],d[1])])]]};
+const open2=k=>{go('ob');$('obh').textContent=C[k][0];$('obl').innerHTML='';C[k][1].forEach(x=>$('obl').append(item(`<i>${x[0]}</i>`,x[1],x[2],x[3])))};
+const all=()=>{go('ob');$('obh').textContent='অন্যান্য ইসলামিক বই';$('obl').innerHTML='';Object.keys(C).forEach(k=>$('obl').append(item('<i>📚</i>',C[k][0],'',()=>open2(k))))};
+const start=(t,id)=>{go('obr');$('obn').textContent=t;const b=$('obt');b.dataset.id=id;b.textContent='লোড হচ্ছে...';b.scrollTop=0;return b};
+const fail=(b,id)=>{if(b.dataset.id==id)b.textContent='লেখা আনা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।'};
+async function wiki(q){const b=start(q,q);try{const u='https://bn.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&explaintext=1&redirects=1&';
+let j=await(await fetch(u+'titles='+encodeURIComponent(q))).json(),p=Object.values(j.query.pages)[0];
+if(!p.extract){j=await(await fetch(u+'generator=search&gsrlimit=1&gsrsearch='+encodeURIComponent(q))).json();p=Object.values(j.query.pages)[0]}
+if(!p.extract)throw 0;if(b.dataset.id!=q)return;$('obn').textContent=p.title;b.textContent=p.extract.replace(/=+ *(.*?) *=+/g,'◆ $1')+'\n\nউৎস: বাংলা উইকিপিডিয়া (CC BY-SA)\nhttps://bn.wikipedia.org/?curid='+p.pageid}catch(e){fail(b,q)}}
+async function dua(t,ref){const b=start(t,ref);try{const j=(await(await fetch(`https://api.alquran.cloud/v1/ayah/${ref}/editions/quran-uthmani,bn.bengali`)).json()).data;if(b.dataset.id!=ref)return;b.innerHTML='';[['ar',j[0].text],['',j[1].text],['','সূত্র: কুরআন '+ref+' (পূর্ণ আয়াত)']].forEach(([c,x])=>{const d=document.createElement('div');d.className=c;d.textContent=x;b.append(d)})}catch(e){fail(b,ref)}}
+Object.keys(C).forEach(k=>{const i=document.querySelector(`#home img[alt="${k}"]`);i.closest('button').onclick=()=>open2(k)});
+document.querySelectorAll('#home [aria-label="সব দেখুন"]')[3].onclick=all;
+})();
+</script>
 </body></html>
